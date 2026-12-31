@@ -10,6 +10,9 @@ jobs:
   rigenera:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    concurrency:
+      group: rigenera
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,5 +25,5 @@ jobs:
         run: |
           git config user.name "Strumenti Gratis Italia"
           git config user.email "349174603+strumentigratisitalia@users.noreply.github.com"
-          git add -A dati esempio.mp4 esempio.jpg og.jpg mp4-muxer.js *.woff2
+          git add -A dati esempio.mp4 esempio.jpg og.jpg en mp4-muxer.js *.woff2
           git diff --cached --quiet || (git commit -m "Dati ed esempio rigenerati" && git push)
