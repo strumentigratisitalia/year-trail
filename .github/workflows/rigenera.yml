@@ -1,0 +1,26 @@
+name: Rigenera dati ed esempio
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['generatori/**', '.github/workflows/rigenera.yml']
+permissions:
+  contents: write
+jobs:
+  rigenera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install numpy shapely playwright && (command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg))
+      - run: cd generatori && sh rigenera.sh
+      - run: python3 generatori/esempio.py "$(command -v google-chrome)"
+      - name: Salva
+        run: |
+          git config user.name "Strumenti Gratis Italia"
+          git config user.email "349174603+strumentigratisitalia@users.noreply.github.com"
+          git add -A dati esempio.mp4 esempio.jpg og.jpg mp4-muxer.js *.woff2
+          git diff --cached --quiet || (git commit -m "Dati ed esempio rigenerati" && git push)
