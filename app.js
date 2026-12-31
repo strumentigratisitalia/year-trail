@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   function $(i) { return document.getElementById(i); }
-  function track(e) { try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: e, title: e, event: true }); } catch (_) { } }
+  function track(e) { try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: '/year-trail/' + e, title: e, event: true }); } catch (_) { } }
   var U = Testi.ui, LINEE = ['blu', 'mesi', 'bianco'].map(function (k) { return [k, U.linee[k]]; }), lingua = Testi.lingua, linea = 'blu', dati = null, annoDati = null, esempio = false, stop = false, url = null, geoP = null, giro = 0, blocco = null;
   var mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   ['linee1', 'linee2'].forEach(function (id) {
