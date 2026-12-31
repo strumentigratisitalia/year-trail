@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://annosullamappa.pages.dev/sitemap.xml
