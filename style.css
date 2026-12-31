@@ -6,7 +6,7 @@ html { scroll-behavior: smooth; color-scheme: dark; }
 body { margin: 0; background: var(--mare); color: var(--chiaro); font: 400 1.06rem/1.55 Figtree, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { margin: 0; font-weight: 750; letter-spacing: -.02em; line-height: 1.06; text-wrap: balance; }
 h1 { font-size: clamp(2.35rem, 8.6vw, 4.3rem); }
-h1 em { font-style: normal; color: var(--scia); }
+h1 em { display: inline-block; font-style: normal; color: var(--scia); }
 h2 { font-size: clamp(1.6rem, 4.8vw, 2.4rem); }
 p { margin: 0 0 1em; } a { color: var(--scia); text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--scia); outline-offset: 3px; border-radius: 8px; }
