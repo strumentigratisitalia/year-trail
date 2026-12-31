@@ -1,13 +1,12 @@
 /* Disegna ogni fotogramma (mappa + linea + testi) e lo codifica in MP4, tutto nel browser. */
 (function () {
   'use strict';
-  var W = 1080, H = 1920, MESI = 'gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
+  var W = 1080, H = 1920;
   var PAL = [[120, 170, 255], [96, 190, 255], [70, 214, 220], [90, 222, 150], [165, 226, 96], [238, 222, 80], [255, 196, 66], [255, 158, 62], [255, 120, 76], [250, 92, 110], [222, 90, 160], [168, 104, 222]];
   function rgb(c, a) { return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (a === undefined ? 1 : a) + ')'; }
   function delMese(t) { var d = new Date(t * 1000), m = d.getMonth() + d.getDate() / 31 - .5, a = Math.floor(m), f = m - a, A = PAL[Math.max(0, a)], B = PAL[Math.min(11, a + 1)]; return A.map(function (v, i) { return v + (B[i] - v) * f; }); }
   function cl(v) { return Math.min(1, Math.max(0, v)); }
   function out(v) { return 1 - Math.pow(1 - cl(v), 4); }
-  function num(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   var LINEE = {
     blu: { acc: [112, 174, 255], vecchia: [78, 152, 255], nuova: [26, 104, 255], volo: [150, 196, 255], punto: [22, 92, 244], sp: 3.4 },
     mesi: { acc: null, volo: [215, 222, 232], sp: 3.4, mesi: true },
@@ -15,9 +14,9 @@
   };
 
   function Pittore(R, mappa) {
-    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d', { alpha: false }), L = LINEE[R.op.linea] || LINEE.blu, n = R.N;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d', { alpha: false }), L = LINEE[R.op.linea] || LINEE.blu, n = R.N, TX = Testi.di(R.op.lingua), MESI = TX.mesi, num = TX.num;
     var SX = new Float32Array(n + 1), SY = new Float32Array(n + 1);
-    var d0 = new Date(R.da * 1000), d1 = new Date(R.a * 1000), mm0 = d0.getMonth(), mm1 = d1.getMonth(), corto = mm1 - mm0 < 4, titolo = R.op.titolo || 'Il mio ' + R.op.anno, sotto = Percorso.sotto(R);
+    var d0 = new Date(R.da * 1000), d1 = new Date(R.a * 1000), mm0 = d0.getMonth(), mm1 = d1.getMonth(), corto = mm1 - mm0 < 4, titolo = R.op.titolo || TX.titolo(R.op.anno), sotto = Percorso.sotto(R, R.op.lingua);
     var tappeCol = []; if (L.mesi) { for (var i = 0; i < n; i += 40) tappeCol.push(delMese(R.T[i])); }
     function font(s, p) { x.font = p + ' ' + s + 'px Figtree, sans-serif'; }
     function ombra(on) { x.shadowColor = on ? 'rgba(4,10,22,.8)' : 'transparent'; x.shadowBlur = on ? 16 : 0; x.shadowOffsetY = on ? 2 : 0; }
@@ -106,11 +105,11 @@
           });
           a = out(tt / .6);
           if (a > 0) {
-            var fc = L.acc || B, KT = R.radi ? 'circa ' + num(Math.round(R.KM * out(tt / 1.4) / 100) * 100) : num(R.KM * out(tt / 1.4));
+            var fc = L.acc || B, KT = R.radi ? TX.circa + num(Math.round(R.KM * out(tt / 1.4) / 100) * 100) : num(R.KM * out(tt / 1.4));
             testo(titolo, W / 2, 300, 50, 550, B, a * .88, 'center', '', W - 120); testo(KT + ' km', W / 2, 450, R.radi ? 124 : 150, 800, fc, a, 'center', '', W - 80); testo(sotto, W / 2, 522, 42, 500, B, out((tt - .4) / .6) * .88, 'center', '', W - 100);
           }
-          testo('Mappa: Sentinel-2 cloudless di EOX (dati Copernicus 2016 e 2017)', W / 2, 1622, 20, 500, B, out((tt - 1) / .5) * .6, 'center');
-          testo(R.op.firma || '', W / 2, 1586, 27, 600, B, out((tt - 1) / .5) * .8, 'center');
+          testo(TX.mappa, W / 2, 1622, 20, 500, B, out((tt - 1) / .5) * .6, 'center');
+          testo(TX.firma, W / 2, 1586, 27, 600, B, out((tt - 1) / .5) * .8, 'center');
         }
         ombra(false); return cv;
       });
@@ -134,7 +133,7 @@
   function crea(R, geo, op) {
     var mappa = new Mappa(W, H, geo.base, geo.confini), pit, conf, enc, mux, err = null;
     return configura(R.fps).then(function (c) {
-      if (!c) throw Leggi.errore('Questo browser non sa creare video MP4. Aprilo con Chrome, Edge o Safari aggiornati.');
+      if (!c) throw Leggi.errore(Testi.ui.codec);
       conf = c; return mappa.scarica(mappa.elenco(R), function (v) { op.passo('mappa', v); }, op.ferma);
     }).then(function () {
       pit = new Pittore(R, mappa); if (op.schermo) op.schermo(pit.tela);
@@ -142,7 +141,7 @@
       enc = new VideoEncoder({ output: function (k, m) { mux.addVideoChunk(k, m); }, error: function (e) { err = e; } }); enc.configure(conf);
       var i = 0;
       function giro() {
-        if (op.ferma()) throw Leggi.errore('Annullato.'); if (err) throw err; if (i >= R.NF) return null;
+        if (op.ferma()) throw { chiaro: true, annullato: true }; if (err) throw err; if (i >= R.NF) return null;
         return pit.disegna(i).then(function (cv) {
           var v = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / R.fps), duration: Math.round(1e6 / R.fps) }); enc.encode(v, { keyFrame: i % (R.fps * 2) === 0 }); v.close(); i++; op.passo('video', i / R.NF);
           function attesa() { return enc.encodeQueueSize > 6 && !err ? new Promise(function (r) { setTimeout(r, 4); }).then(attesa) : null; }

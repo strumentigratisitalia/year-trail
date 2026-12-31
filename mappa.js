@@ -42,7 +42,7 @@
   function Mappa(W, H, base, confini) {
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var gl = cv.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: true, premultipliedAlpha: true });
-    if (!gl) throw Leggi.errore('Questo browser non riesce a disegnare la mappa (WebGL spento). Prova con Chrome aggiornato.');
+    if (!gl) throw Leggi.errore(Testi.ui.webgl);
     var an = gl.getExtension('EXT_texture_filter_anisotropic'), terre = new Terre(base), blob = {}, tex = new Map(), LIM = 420, usati = 0;
     function prog(v, f) { var p = gl.createProgram();[[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(function (s) { var h = gl.createShader(s[0]); gl.shaderSource(h, s[1]); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return p; }
     var pT = prog(VS, FT), pB = prog(VQ, FB), pC = prog(VQ, FC), u = function (p, n) { return gl.getUniformLocation(p, n); };
@@ -98,7 +98,7 @@
         function prova(n) { return fetch(URL_T + k + '.jpg').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { blob[k] = b; }).catch(function () { if (n < 3) return new Promise(function (r) { setTimeout(r, 500 * (n + 1)); }).then(function () { return prova(n + 1); }); falliti++; }); }
         return (blob[k] ? Promise.resolve() : prova(0)).then(function () { avanza(++fatti / L.length); return uno(); });
       }
-      return Promise.all(Array.from({ length: 10 }, uno)).then(function () { if (falliti > L.length * .2) throw Leggi.errore('Non riesco a scaricare la mappa. Controlla la connessione e riprova.'); });
+      return Promise.all(Array.from({ length: 10 }, uno)).then(function () { if (falliti > L.length * .2) throw Leggi.errore(Testi.ui.rete); });
     };
     function immagine(b) {
       if (window.createImageBitmap) return createImageBitmap(b);

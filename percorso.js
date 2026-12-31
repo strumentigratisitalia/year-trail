@@ -25,15 +25,15 @@
   function giorno(t) { var d = new Date(t * 1000); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 
   /* --- città --- */
-  function Citta(D) {
-    var N = D[0], A = D[1], O = D[2], P = D[3], g = {}, i;
+  function Citta(D, EN) {
+    var io = this, N = D[0], A = D[1], O = D[2], P = D[3], g = {}, i;
     for (i = 0; i < N.length; i++) { var k = Math.round(A[i] / 200) + '_' + Math.round(O[i] / 200); (g[k] = g[k] || []).push(i); }
     this.vicina = function (la, lo, raggio) {
       var a = Math.round(la * 5), b = Math.round(lo * 5), best = null, r = Math.ceil(raggio / 14), x, y;
       for (x = -r; x <= r; x++) for (y = -r - 1; y <= r + 1; y++) (g[(a + x) + '_' + (b + y)] || []).forEach(function (i) {
         var d = km(la, lo, A[i] / 1000, O[i] / 1000); if (d > raggio) return;
         var s = d - 2.1 * Math.log10(P[i] + 1) * Math.min(1, raggio / 8);
-        if (!best || s < best.s) best = { s: s, d: d, nome: N[i], la: A[i] / 1000, lo: O[i] / 1000, pop: P[i] * 100 };
+        if (!best || s < best.s) best = { s: s, d: d, nome: io.lingua === 'en' && EN && EN[i] || N[i], la: A[i] / 1000, lo: O[i] / 1000, pop: P[i] * 100 };
       });
       return best;
     };
@@ -41,7 +41,7 @@
   /* --- poligoni: paesi e regioni --- */
   function Zone(L) {
     var Z = L.map(function (z) {
-      return { nome: z[0], iso: z[1], p: z[2].map(function (r) { var b = [1e9, 1e9, -1e9, -1e9]; for (var i = 0; i < r.length; i += 2) { b[0] = Math.min(b[0], r[i]); b[2] = Math.max(b[2], r[i]); b[1] = Math.min(b[1], r[i + 1]); b[3] = Math.max(b[3], r[i + 1]); } return { r: r, b: b }; }) };
+      return { nome: z[0], iso: z[1], en: z[3] || z[0], p: z[2].map(function (r) { var b = [1e9, 1e9, -1e9, -1e9]; for (var i = 0; i < r.length; i += 2) { b[0] = Math.min(b[0], r[i]); b[2] = Math.max(b[2], r[i]); b[1] = Math.min(b[1], r[i + 1]); b[3] = Math.max(b[3], r[i + 1]); } return { r: r, b: b }; }) };
     }), ult = null;
     function dentro(z, x, y) {
       return z.p.some(function (q) {
@@ -93,14 +93,14 @@
   function prepara(dati, geo, op) {
     var P = dati.punti.filter(function (p) { return new Date(p[0] * 1000).getFullYear() === op.anno && (!op.fine || p[0] <= op.fine); });
     P.sort(function (a, b) { return a[0] - b[0]; });
-    P = pulisci(P);
+    P = pulisci(P); geo.citta.lingua = op.lingua;
     if (op.privacy) P = privacy(P, geo.citta);
     var i, j, la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
     P.forEach(function (p) { la0 = Math.min(la0, p[1]); la1 = Math.max(la1, p[1]); lo0 = Math.min(lo0, p[2]); lo1 = Math.max(lo1, p[2]); });
     var ext = km(la0, lo0, la1, lo1);
     var durata = P.length ? (P[P.length - 1][0] - P[0][0]) / 86400 : 0;
-    if (P.length > 1 && durata < 2) throw Leggi.errore('Questo file copre solo ' + (durata < .9 ? 'poche ore' : 'un giorno') + ' del ' + op.anno + '. Forse la cronologia di Google Maps era spenta, o i mesi passati sono in un backup: più sotto, nelle domande, c\'è come recuperarli.');
-    if (P.length < 2 || ext < 2) throw Leggi.errore('Nel ' + op.anno + ' questo file ha troppo pochi spostamenti per fare un video.');
+    if (P.length > 1 && durata < 2) throw Leggi.errore(Testi.ui.breve(durata < .9, op.anno));
+    if (P.length < 2 || ext < 2) throw Leggi.errore(Testi.ui.pochi(op.anno));
     var ord = P.map(function (p) { return p[1]; }).sort(function (a, b) { return a - b; }), KMU = 1 / (40075 * Math.cos(ord[ord.length >> 1] * RAD));
 
     /* chilometri: passi di almeno 2 km, così il rumore del GPS non conta */
@@ -227,10 +227,10 @@
     sf = gauss(sf, .25 * fps);
 
     /* paesi e regioni toccati */
-    var pa = {}, re = {}, ordine = [];
+    var pa = {}, re = {}, ordine = [], en = {};
     for (i = 0; i < N; i++) if (!volante[i] && !(i && volante[i - 1] && F[i])) {
       var lat = invLat(Y[i]), lon = X[i] * 360 - 180, zz = geo.paesi.trova(lat, lon); if (!zz) continue;
-      if (!pa[zz.nome]) { pa[zz.nome] = 0; ordine.push(zz.nome); } pa[zz.nome]++;
+      if (!pa[zz.nome]) { pa[zz.nome] = 0; ordine.push(zz.nome); en[zz.nome] = zz.en; } pa[zz.nome]++;
       if (zz.iso === 'IT') { var rr = geo.regioni.trova(lat, lon); if (rr) { var rn = rr.nome.split('/')[0]; re[rn] = (re[rn] || 0) + 1; } }
     }
     var regioni = Object.keys(re).filter(function (k) { return re[k] > 1 || N < 60; }), paesi = ordine.filter(function (k) { return pa[k] > 1 || N < 60 || giorni < 45; });
@@ -241,16 +241,12 @@
       if (fi.length < 10 && !fi.some(function (f) { return Math.abs(f.x - q.x) < OW * .11 && Math.abs(f.y - q.y) < OW * .045; })) fi.push(q);
     });
 
-    return { op: op, fps: fps, NF: NF, N: N, T0: T0, TJ: TJ, TE: TE, X: X, Y: Y, T: T, voli: V, volante: volante, idx: idx, px: px, py: py, pt: pt, pk: pk, cx: cx, cy: cy, W: W, pit: pit, brg: brg, fin: fin, sf: sf, ev: ev, finali: fi, KM: KM, KMU: KMU, paesi: paesi, regioni: regioni, radi: giorni < 45 && arco > 100, da: T[0], a: T[N - 1], giorni: giorni, ext: ext };
+    return { op: op, fps: fps, NF: NF, N: N, T0: T0, TJ: TJ, TE: TE, X: X, Y: Y, T: T, voli: V, volante: volante, idx: idx, px: px, py: py, pt: pt, pk: pk, cx: cx, cy: cy, W: W, pit: pit, brg: brg, fin: fin, sf: sf, ev: ev, finali: fi, KM: KM, KMU: KMU, paesi: paesi, regioni: regioni, en: en, radi: giorni < 45 && arco > 100, da: T[0], a: T[N - 1], giorni: giorni, ext: ext };
   }
-  function sotto(R) {
-    var n = R.regioni.length, altri = R.paesi.filter(function (p) { return p !== 'Italia'; }), it = R.paesi.indexOf('Italia') >= 0;
-    function lista(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]; }
-    if (it && n > 1 && altri.length === 1) return n + ' regioni italiane + ' + altri[0];
-    if (it && n > 1 && altri.length > 1) return n + ' regioni italiane e altri ' + altri.length + ' Paesi';
-    if (it && !altri.length) return n > 1 ? n + ' regioni italiane' : n === 1 ? R.regioni[0] : 'in Italia';
-    if (R.paesi.length > 4) return R.paesi.length + ' Paesi';
-    return lista(R.paesi);
+  var REG = { 'Piemonte': 'Piedmont', 'Lombardia': 'Lombardy', 'Toscana': 'Tuscany', 'Sicilia': 'Sicily', 'Sardegna': 'Sardinia', "Valle d'Aosta": 'Aosta Valley', 'Trentino-Alto Adige': 'Trentino-South Tyrol' };
+  function sotto(R, lingua) {
+    var e = lingua === 'en'; function n(p) { return e ? R.en[p] || p : p; }
+    return Testi.di(lingua).sotto({ it: R.paesi.indexOf('Italia') >= 0, altri: R.paesi.filter(function (p) { return p !== 'Italia'; }).map(n), tutti: R.paesi.map(n), reg: R.regioni.map(function (r) { return e ? REG[r] || r : r; }) });
   }
   window.Percorso = { prepara: prepara, sotto: sotto, Citta: Citta, Zone: Zone, mx: mx, my: my };
 })();

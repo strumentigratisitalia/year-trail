@@ -86,15 +86,15 @@
   function errore(m) { var e = new Error(m); e.chiaro = true; return e; }
   function daFile(files) {
     return Promise.all([].map.call(files, function (f) {
-      if (/\.zip$/i.test(f.name)) throw errore('Questo è uno .zip: aprilo e carica il file .json che trovi dentro.');
+      if (/\.zip$/i.test(f.name)) throw errore(Testi.ui.zip);
       return f.text().then(function (t) {
-        var j; try { j = JSON.parse(t); } catch (e) { throw errore('Questo file non è la cronologia di Google Maps. Serve il file .json che esporti dal telefono.'); }
+        var j; try { j = JSON.parse(t); } catch (e) { throw errore(Testi.ui.nonJson); }
         return leggi(j);
       });
     })).then(function (L) {
       var o = nuovo();
       L.forEach(function (x) { ['punti', 'soste', 'voli'].forEach(function (k) { x[k].forEach(function (v) { o[k].push(v); }); }); });
-      if (o.punti.length < 2) throw errore('In questo file non ci sono spostamenti. Prima di esportarlo controlla che in Google Maps si vedano i mesi passati.');
+      if (o.punti.length < 2) throw errore(Testi.ui.vuoto);
       return o;
     });
   }
