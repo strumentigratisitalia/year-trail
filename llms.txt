@@ -1,0 +1,15 @@
+# Year Trail
+
+> Free web tool, in Italian and English, that turns a Google Maps Timeline export (.json) into a 30-second vertical MP4 video (1080x1920) of the year's journeys on a satellite map, with kilometres, countries and regions visited. Everything runs in the browser: the file is never uploaded, no sign-up. Works with Android and iPhone Timeline exports and the old Google Takeout formats.
+
+## Pages
+- [Year Trail (Italiano)](https://yeartrail.pages.dev/): lo strumento, con la guida per esportare la cronologia di Google Maps da Android e iPhone e le domande frequenti
+- [Year Trail (English)](https://yeartrail.pages.dev/en/): the tool, with how to export Google Maps Timeline on Android and iPhone, and FAQ
+- [Privacy](https://yeartrail.pages.dev/privacy/) · [Privacy (English)](https://yeartrail.pages.dev/en/privacy/)
+
+## Facts
+- Export on Android: phone Settings > Location > Location services > Timeline > Export Timeline data.
+- Export on iPhone: Google Maps > profile picture > Settings > Personal content > Export Timeline data.
+- Points near the places where you sleep are moved to the town centre before drawing.
+- The video is silent; supported browsers are up-to-date Chrome, Edge and Safari (iOS 16.4 or later).
+- Satellite imagery: Sentinel-2 cloudless 2016 by EOX IT Services GmbH, CC BY 4.0. Not affiliated with Google.
