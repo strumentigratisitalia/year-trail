@@ -1,6 +1,6 @@
-# Anno sulla mappa
+# Quanta Strada
 
-Carichi la cronologia di Google Maps (.json) e ottieni un video verticale MP4, 1080x1920, con tutti gli spostamenti dell'anno su mappa satellitare. Sito statico, senza backend e senza IA: https://annosullamappa.pages.dev/
+Carichi la cronologia di Google Maps (.json) e ottieni un video verticale MP4, 1080x1920, con tutti gli spostamenti dell'anno su mappa satellitare. Sito statico, senza backend e senza IA: https://quantastrada.pages.dev/
 
 Tutto gira nel browser: il file non viene inviato. HTML, CSS e JavaScript puri, nessun build.
 
@@ -20,4 +20,4 @@ Non affiliato a Google.
 - `sh rigenera.sh` (da dentro `generatori/`) ricrea `dati/`, i font e `mp4-muxer.js`
 - `python3 generatori/esempio.py` ricrea il video di esempio e l'immagine di anteprima
 - Su GitHub fa entrambe le cose il flusso "Rigenera dati ed esempio" (scheda Actions, Run workflow)
-- Online su Cloudflare Pages, progetto `annosullamappa`, caricamento diretto di tutto tranne `generatori/`
+- Online su Cloudflare Pages, progetto `quantastrada`, caricamento diretto di tutto tranne `generatori/`

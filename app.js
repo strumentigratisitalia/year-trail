@@ -28,7 +28,7 @@
     var io = ++giro, anno = +$('anno').value, t0 = 0; stop = false; $('errore').classList.remove('on');
     lavoro(true); $('corso').hidden = false; $('fatto').hidden = $('opz').hidden = true; $('lt').textContent = 'Sto creando il video'; $('film').innerHTML = ''; $('b').style.width = '0'; $('stato').textContent = 'Leggo i tuoi spostamenti';
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { blocco = l; }).catch(function () { });
-    var op = { anno: anno, linea: linea, privacy: $('priv').checked, fps: $('sessanta').checked ? 60 : 30, titolo: $('titolo').value.trim() || 'Il mio ' + anno, firma: 'fatto con annosullamappa.pages.dev', fine: $('ultimi').checked ? Date.now() / 1000 - 3 * 86400 : 0 }, R;
+    var op = { anno: anno, linea: linea, privacy: $('priv').checked, fps: $('sessanta').checked ? 60 : 30, titolo: $('titolo').value.trim() || 'Il mio ' + anno, firma: 'fatto con quantastrada.pages.dev', fine: $('ultimi').checked ? Date.now() / 1000 - 3 * 86400 : 0 }, R;
     Promise.all([geo(), document.fonts.load('650 40px Figtree'), new Promise(function (r) { setTimeout(r, 60); })]).then(function (g) {
       R = Percorso.prepara(dati, g[0], op);
       return Video.crea(R, g[0], {
