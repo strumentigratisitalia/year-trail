@@ -2,14 +2,16 @@
 <html lang="it">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quanta Strada: il tuo anno in 30 secondi, da Google Maps</title>
+<title>Year Trail: il tuo anno in 30 secondi, da Google Maps</title>
 <meta name="description" content="Carica la cronologia di Google Maps e ottieni un video verticale con tutti i tuoi spostamenti dell'anno sulla mappa satellitare. Gratis, senza registrazione, tutto nel tuo browser.">
-<meta name="theme-color" content="#0a1526"><link rel="canonical" href="https://quantastrada.pages.dev/">
-<meta property="og:title" content="Quanta Strada: il tuo anno in 30 secondi"><meta property="og:description" content="Carichi la cronologia di Google Maps, esce il video dei tuoi spostamenti. Gratis."><meta property="og:image" content="https://quantastrada.pages.dev/og.jpg"><meta property="og:url" content="https://quantastrada.pages.dev/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a1526"><link rel="canonical" href="https://yeartrail.pages.dev/"><link rel="alternate" hreflang="it" href="https://yeartrail.pages.dev/"><link rel="alternate" hreflang="en" href="https://yeartrail.pages.dev/en/"><link rel="alternate" hreflang="x-default" href="https://yeartrail.pages.dev/en/">
+<meta property="og:title" content="Year Trail: il tuo anno in 30 secondi"><meta property="og:description" content="Carichi la cronologia di Google Maps, esce il video dei tuoi spostamenti. Gratis."><meta property="og:image" content="https://yeartrail.pages.dev/og.jpg"><meta property="og:url" content="https://yeartrail.pages.dev/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<script>/* chi non ha il browser in italiano va alla versione inglese, a meno che non abbia già scelto */
+(function(){try{if(localStorage.getItem('lingua'))return}catch(e){}var l=navigator.language||'it';if(!/^it/i.test(l)&&!/bot|crawl|spider|preview|facebookexternalhit|whatsapp/i.test(navigator.userAgent))location.replace('en/'+location.hash)})()</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="preload" href="figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="cont testata"><a class="marchio" href="./"><span class="punto"></span>Quanta Strada</a><nav><a href="#file">Il file</a><a href="privacy/">Privacy</a></nav></header>
+<header class="cont testata"><a class="marchio" href="./"><span class="punto"></span>Year Trail</a><nav><a href="#file">Il file</a><a href="privacy/">Privacy</a><a href="en/" lang="en" hreflang="en" data-lingua="en">English</a></nav></header>
 <main>
 <div class="cont lavoro apertura" id="lavoro" aria-live="polite">
   <div>
@@ -23,6 +25,7 @@
   <div class="film" id="film"></div>
   <form class="opz" id="opz" hidden><h3>Cambia qualcosa</h3>
         <fieldset><legend>Linea</legend><div class="linee" id="linee2"></div></fieldset>
+        <fieldset><legend>Lingua del video</legend><div class="lingue" id="lingua2"></div></fieldset>
         <label class="campo" id="cAnno">Anno<select id="anno"></select></label>
         <label class="campo">Titolo<input type="text" id="titolo" maxlength="28" autocomplete="off"></label>
         <label class="sp"><input type="checkbox" id="priv" checked><span>Nascondi dove dormo<small>I punti vicino a casa vengono spostati al centro del paese.</small></span></label>
@@ -35,6 +38,7 @@
     <h1>Il tuo anno <em>in 30 secondi</em>.</h1>
     <p class="sotto">Carica la cronologia di Google Maps: esce il video di tutti i tuoi spostamenti visti dal satellite, pronto per Instagram.</p>
     <fieldset><legend>Scegli la linea</legend><div class="linee" id="linee1"></div></fieldset>
+    <fieldset><legend>Lingua del video</legend><div class="lingue" id="lingua1"></div></fieldset>
     <label class="zona" id="zona"><strong>Carica la cronologia</strong><span>Il file .json che esporti da Google Maps</span><input type="file" id="input" accept=".json,application/json" multiple></label>
     <div class="errore" id="errore" role="alert"></div>
     <button class="link" id="demo" type="button">Non hai il file? Prova con un anno inventato</button>
@@ -59,5 +63,5 @@
 </main>
 <footer><div class="cont"><p>Altri strumenti gratis: <a href="https://wrapped-chat.pages.dev/">WhatsApp Wrapped</a>, <a href="https://ferie-furbe.pages.dev/">Ferie Furbe</a>, <a href="https://latombolata.pages.dev/">Tombolata</a>.</p>
 <p>Immagini: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> di <a href="https://eox.at">EOX IT Services GmbH</a> (contiene dati Copernicus Sentinel 2016 e 2017 modificati), <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>. Coste: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, ODbL. Città: <a href="https://www.geonames.org">GeoNames</a>, CC BY 4.0. Confini: Natural Earth e openpolis. Sito indipendente, non collegato a Google.</p></div></footer>
-<script src="mp4-muxer.js" defer></script><script src="leggi.js" defer></script><script src="percorso.js" defer></script><script src="mappa.js" defer></script><script src="video.js" defer></script><script src="demo.js" defer></script><script src="app.js" defer></script>
+<script src="testi.js" defer></script><script src="mp4-muxer.js" defer></script><script src="leggi.js" defer></script><script src="percorso.js" defer></script><script src="mappa.js" defer></script><script src="video.js" defer></script><script src="demo.js" defer></script><script src="app.js" defer></script>
 </body></html>
